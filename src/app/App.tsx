@@ -38,7 +38,6 @@ type ShellIntent =
   | { type: 'category'; category: Category }
   | { type: 'profile'; id: string }
   | { type: 'quit' }
-  | { type: 'restartAdmin' }
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -54,7 +53,7 @@ function App() {
   useDaemonConnection()
 
   const activeProfile = profiles.find((profile) => profile.id === activeProfileId)
-  const activeProfileName = activeProfile?.name ?? 'Default'
+  const activeProfileName = activeProfile?.name ?? t('profiles_menu.default_name')
   const theme = config.theme
   const scale = config.scale || 0.85
 
@@ -68,6 +67,7 @@ function App() {
   const recoveryNotified = useRef(new Set<string>())
 
   useEffect(() => {
+    if (!isInitialized) return
     if (lastConnectionState === null) {
       setLastConnectionState(daemonConnected)
       return
@@ -80,19 +80,24 @@ function App() {
       )
       setLastConnectionState(daemonConnected)
     }
-  }, [daemonConnected, lastConnectionState, showToast, t])
+  }, [daemonConnected, lastConnectionState, showToast, t, isInitialized])
 
   useEffect(() => {
+    if (!isInitialized) return
     for (const profile of profiles) {
       if (profile.name.includes('Ошибка загрузки') && !recoveryNotified.current.has(profile.id)) {
         recoveryNotified.current.add(profile.id)
         showToast(
-          `Профиль “${profile.id}” не удалось корректно прочитать. Исходный файл оставлен без изменений; защитный backup создаётся по возможности.`,
+          t('profiles_menu.recovery_failed', { id: profile.id }),
           'warning',
         )
       }
     }
-  }, [profiles, showToast])
+  }, [profiles, showToast, t, isInitialized])
+
+  useEffect(() => {
+    document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language
+  }, [i18n.resolvedLanguage, i18n.language])
 
   useEffect(() => {
     if (theme === 'light') document.documentElement.classList.add('light')
@@ -129,21 +134,11 @@ function App() {
     try {
       await useAppStore.getState().flushConfig()
 
-      if (intent.type === 'restartAdmin') {
-        await invoke('restart_as_admin')
-        return
-      }
-
       await invoke('quit_app')
     } catch (error) {
       const message = errorMessage(error)
       showToast(
-        intent.type === 'restartAdmin'
-          ? t('settings.toast_admin_restart_failed', {
-              error: message,
-              defaultValue: `Не удалось перезапустить от Администратора: ${message}`,
-            })
-          : `Не удалось завершить приложение: ${message}`,
+        t('menu.toast_quit_failed', { error: message }),
         'error',
       )
     }
@@ -173,11 +168,6 @@ function App() {
         if (disposed) unlistenExit()
         else unlisteners.push(unlistenExit)
 
-        const unlistenAdmin = await listen('app-restart-admin-requested', () => {
-          requestShellIntent({ type: 'restartAdmin' })
-        })
-        if (disposed) unlistenAdmin()
-        else unlisteners.push(unlistenAdmin)
       } catch {
         // Browser/dev mode.
       }
@@ -194,14 +184,14 @@ function App() {
     try {
       const { open } = await import('@tauri-apps/plugin-dialog')
       const { readTextFile } = await import('@tauri-apps/plugin-fs')
-      const selected = await open({ filters: [{ name: 'JSON Profile', extensions: ['json'] }] })
+      const selected = await open({ filters: [{ name: t('profiles_menu.json_filter'), extensions: ['json'] }] })
       const filePath = Array.isArray(selected) ? selected[0] : selected
       if (!filePath) return
 
       const content = await readTextFile(filePath)
       const profileData = JSON.parse(content) as ImportedProfileMeta
       if (!profileData.id || !profileData.name) {
-        showToast('Некорректный профиль: отсутствует id или name', 'error')
+        showToast(t('profiles_menu.invalid_profile'), 'error')
         return
       }
 
@@ -211,16 +201,16 @@ function App() {
       }
 
       await invoke('ipc_call', { method: 'profile.import', params: profileData })
-      showToast(`Профиль “${profileData.name}” импортирован`, 'success')
+      showToast(t('profiles_menu.imported', { name: profileData.name }), 'success')
       await useProfileStore.getState().loadProfiles()
     } catch (error) {
-      showToast(`Ошибка импорта: ${errorMessage(error)}`, 'error')
+      showToast(t('profiles_menu.import_failed', { error: errorMessage(error) }), 'error')
     }
   }
 
   const handleExportProfile = async () => {
     if (!activeProfile) {
-      showToast('Нет активного профиля для экспорта', 'error')
+      showToast(t('profiles_menu.no_active_export'), 'error')
       return
     }
 
@@ -228,16 +218,16 @@ function App() {
       const { save } = await import('@tauri-apps/plugin-dialog')
       const { writeTextFile } = await import('@tauri-apps/plugin-fs')
       const filePath = await save({
-        filters: [{ name: 'JSON Profile', extensions: ['json'] }],
+        filters: [{ name: t('profiles_menu.json_filter'), extensions: ['json'] }],
         defaultPath: `${activeProfile.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_profile.json`,
       })
       if (!filePath) return
 
       const exportData = { ...activeProfile, schemaVersion: PROFILE_SCHEMA_VERSION }
       await writeTextFile(filePath, JSON.stringify(exportData, null, 2))
-      showToast(`Профиль “${activeProfile.name}” экспортирован`, 'success')
+      showToast(t('profiles_menu.exported', { name: activeProfile.name }), 'success')
     } catch (error) {
-      showToast(`Ошибка экспорта: ${errorMessage(error)}`, 'error')
+      showToast(t('profiles_menu.export_failed', { error: errorMessage(error) }), 'error')
     }
   }
 
@@ -287,7 +277,7 @@ function App() {
       <div className="flex h-screen w-screen items-center justify-center bg-app-bg text-app-text">
         <div className="flex items-center gap-3 text-sm text-app-muted">
           <Shield size={20} className="text-app-primary" />
-          <span>KeyMaster Pro…</span>
+          <span>KeyMaster Linux…</span>
         </div>
       </div>
     )
@@ -372,7 +362,7 @@ function App() {
         open={createProfileOpen}
         title={t('profiles_menu.create_profile')}
         label={t('profiles_menu.new_profile_prompt')}
-        initialValue="Новый профиль"
+        initialValue={t('profiles_menu.new_name')}
         confirmLabel={t('profiles_menu.create_profile')}
         cancelLabel={t('common.cancel')}
         onCancel={() => setCreateProfileOpen(false)}

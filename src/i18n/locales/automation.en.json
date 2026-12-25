@@ -26,7 +26,7 @@
     "endpoint": "OpenAI-compatible endpoint",
     "model": "Model",
     "model_placeholder": "for example qwen / gpt / glm",
-    "api_key": "API key · stored locally in Windows Credential Manager",
+    "api_key": "API key · stored in a local file",
     "api_key_placeholder": "localhost can be left empty",
     "prompt": "What should happen?",
     "prompt_placeholder": "For example: in Chrome, Ctrl + wheel up goes to the previous tab and wheel down to the next tab. Do nothing in other apps.",
@@ -48,7 +48,7 @@
     "installed": "Automation “{{title}}” was added to the profile",
     "provider": "AI profile",
     "no_provider": "Add an AI profile in Settings first",
-    "provider_hint": "Endpoint, model, and key come from the saved AI profile. The key is stored locally in Windows Credential Manager.",
+    "provider_hint": "The endpoint, model, and API key come from your saved provider profile. The key is stored in a local file, not in an encrypted keyring.",
     "not_installed": "DRAFT · not installed yet",
     "install_count": "Install {{rules}} rules"
   },
@@ -64,7 +64,7 @@
     "check_daemon": "Check daemon",
     "daemon_ok": "Daemon is available: {{status}}",
     "daemon_error": "The MCP bridge requires a running daemon: {{error}}",
-    "bridge_hint": "The stdio bridge uses the existing Named Pipe daemon.",
+    "bridge_hint": "The stdio bridge connects to the daemon over its Unix socket.",
     "chatgpt_scope": "ChatGPT cannot connect directly to local stdio; ChatGPT requires a separate remote MCP / tunnel layer.",
     "tool_descriptions": {
       "list_profiles": "Compact profile list and counters",
@@ -101,7 +101,8 @@
     "security": "Before installation, KeyMaster validates structure and references, then regenerates internal UUIDs. Imports are size-limited.",
     "export_error": "Pack export failed: {{error}}",
     "import_error": "Pack import failed: {{error}}",
-    "rejected": "Pack rejected: {{error}}"
+    "rejected": "Pack rejected: {{error}}",
+    "file_filter": "KeyMaster pack"
   },
   "undo": {
     "button": "Undo install",

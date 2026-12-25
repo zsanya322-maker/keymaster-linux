@@ -68,9 +68,9 @@ export function ShellMenuBar({
   const showAbout = async () => {
     try {
       const { getVersion } = await import('@tauri-apps/api/app')
-      showToast(`KeyMaster Pro v${await getVersion()}`, 'info')
+      showToast(`KeyMaster Linux v${await getVersion()}`, 'info')
     } catch {
-      showToast('KeyMaster Pro', 'info')
+      showToast('KeyMaster Linux', 'info')
     }
     setActiveMenu(null)
   }

@@ -1,0 +1,217 @@
+{
+  "picker": {
+    "select": "Select…",
+    "search": "Search…",
+    "no_results": "No matches",
+    "groups": {
+      "basic": "Basics",
+      "keyboard": "Keyboard",
+      "keyboard_advanced": "Keyboard · advanced",
+      "mouse": "Mouse",
+      "mouse_advanced": "Mouse · advanced",
+      "common": "Frequently used",
+      "apps": "Apps and windows",
+      "media": "Media and system",
+      "layers": "Layers",
+      "advanced": "Advanced",
+      "conditions": "Conditions"
+    },
+    "trigger": {
+      "keyDown": {
+        "label": "Key or shortcut",
+        "description": "Press a key or shortcut, such as Ctrl+F8."
+      },
+      "mouseDown": {
+        "label": "Mouse button",
+        "description": "Press the left, right, middle, or a side button."
+      },
+      "typedText": {
+        "label": "Typed abbreviation",
+        "description": "Expand a sequence of typed characters."
+      },
+      "tapHoldKeyDown": {
+        "label": "Tap or hold",
+        "description": "Run different actions when a key is tapped or held."
+      },
+      "keySequence": {
+        "label": "Key sequence",
+        "description": "Press several keys in a specific order."
+      },
+      "leaderSequence": {
+        "label": "Leader and sequence",
+        "description": "Press a leader key, then a short key sequence."
+      },
+      "keyChordSet": {
+        "label": "Chord of 3 or more keys",
+        "description": "Press several keys nearly simultaneously."
+      },
+      "keyUp": {
+        "label": "Key release",
+        "description": "Trigger when a key is released."
+      },
+      "mouseWheel": {
+        "label": "Mouse wheel",
+        "description": "Scroll vertically or horizontally."
+      },
+      "mouseDoubleClick": {
+        "label": "Double-click",
+        "description": "Click the selected button twice."
+      },
+      "mouseGesture": {
+        "label": "Mouse gesture",
+        "description": "Hold a button and move in a sequence of directions."
+      },
+      "mouseUp": {
+        "label": "Mouse button release",
+        "description": "Trigger when a mouse button is released."
+      },
+      "mouseMove": {
+        "label": "Mouse movement",
+        "description": "Trigger after the pointer moves a set distance."
+      }
+    },
+    "action": {
+      "remapKey": {
+        "label": "Key or shortcut",
+        "description": "Press another key or shortcut."
+      },
+      "remapMouse": {
+        "label": "Mouse button",
+        "description": "Press another mouse button."
+      },
+      "runMacro": {
+        "label": "Run a macro",
+        "description": "Run a macro from the library."
+      },
+      "typeText": {
+        "label": "Type text",
+        "description": "Type text, the date, the time, or clipboard contents."
+      },
+      "launchApp": {
+        "label": "Launch an application",
+        "description": "Run a Linux executable by path."
+      },
+      "focusProcess": {
+        "label": "Focus a window",
+        "description": "Focus a matching window on X11. Native Wayland windows may not support this action."
+      },
+      "windowAction": {
+        "label": "Control a window",
+        "description": "Minimize, maximize, close, or snap a window."
+      },
+      "systemVolume": {
+        "label": "Volume",
+        "description": "Raise, lower, or mute the volume."
+      },
+      "mediaKey": {
+        "label": "Media controls",
+        "description": "Play, pause, skip tracks, or stop playback."
+      },
+      "monitorOff": {
+        "label": "Turn off monitor",
+        "description": "Turn off the display."
+      },
+      "toggleLayer": {
+        "label": "Toggle a layer",
+        "description": "Turn a layer on or off."
+      },
+      "holdLayer": {
+        "label": "Hold a layer",
+        "description": "Activate a layer while the trigger is held."
+      },
+      "sleep": {
+        "label": "Sleep computer",
+        "description": "Put the computer to sleep."
+      }
+    },
+    "condition": {
+      "contextMatch": {
+        "label": "App or window",
+        "description": "Match the process, title, or other window properties."
+      },
+      "layerActive": {
+        "label": "Layer is active",
+        "description": "Run the rule only while a layer is active."
+      }
+    }
+  },
+  "rules": {
+    "quick": "Quick start",
+    "expand": "Text expansion",
+    "setup": "Or configure the new rule below.",
+    "when": "WHEN",
+    "if": "IF · Conditions",
+    "add_condition": "+ Add condition",
+    "no_conditions": "No conditions: this rule works everywhere.",
+    "advanced_summary": "Priority · on/off",
+    "tap": "THEN · On tap",
+    "then": "THEN",
+    "hold": "THEN · On hold",
+    "run": "Run a macro",
+    "filters": {
+      "all": "All",
+      "keyboard": "Keyboard",
+      "mouse": "Mouse"
+    }
+  },
+  "expansion": {
+    "instant": "Immediately",
+    "delimiter": "After a delimiter",
+    "case_sensitive": "Case sensitive",
+    "delimiters": "Delimiters: space, tab, newline, or punctuation",
+    "undo_hint": "Ctrl+Z undoes only the most recent text expansion.",
+    "token_date": "Date",
+    "token_time": "Time",
+    "token_clipboard": "Clipboard",
+    "date_format": "Date format",
+    "time_format": "Time format",
+    "clipboard_lazy": "The clipboard is read only when a template containing {{token}} is triggered."
+  },
+  "macros": {
+    "create_first": "Create a macro in the Macros tab first.",
+    "select": "Select a macro…",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "f12_hint": "Press F12 to start or stop recording",
+    "new": "New macro",
+    "untitled": "Untitled",
+    "no_profile": "No active profile",
+    "new_button": "New",
+    "search": "Search macros…",
+    "empty": "No macros yet",
+    "edit": "Macro editor",
+    "unsaved": "● Unsaved",
+    "choose": "Create a macro or select one from the list.",
+    "macro": "Macro",
+    "name": "Macro name",
+    "steps": "Steps and recording",
+    "delete_title": "Delete macro",
+    "summary": "Steps: {{steps}} · Rules: {{rules}}",
+    "uses": "Rules using this macro: {{total}}",
+    "confirm_delete": "Delete “{{name}}”?"
+  },
+  "context": {
+    "capture_hint": "Switch to the target window; capture starts in 3 seconds.",
+    "capture": "Capture active context",
+    "process": "Process, e.g. firefox",
+    "title": "Title contains…",
+    "all": "All fields",
+    "any": "Any field",
+    "path": "Path contains…",
+    "class": "Window class",
+    "desktop": "Desktop ID",
+    "monitor": "Monitor ID",
+    "mode": "Any window mode",
+    "fullscreen": "Fullscreen",
+    "windowed": "Windowed",
+    "minWidth": "Min. width",
+    "maxWidth": "Max. width",
+    "minHeight": "Min. height",
+    "maxHeight": "Max. height"
+  },
+  "sequence": {
+    "timeout": "ms",
+    "skew": "Timing tolerance (ms)",
+    "distance": "px"
+  }
+}

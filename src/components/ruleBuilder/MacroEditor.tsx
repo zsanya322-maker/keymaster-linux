@@ -318,7 +318,7 @@ export const MacroEditor: React.FC<MacroEditorProps> = ({ steps, onChange }) => 
     <div className="border border-app-border bg-app-bg">
       <div className="min-h-9 px-2 flex items-center gap-2 border-b border-app-border bg-app-surface/35">
         <span className="text-[11px] font-semibold text-app-text">{t('macro.title')}</span>
-        <span className="text-[10px] text-app-muted">F12 — {t('macro.f12_hint', 'запуск/остановка записи')}</span>
+        <span className="text-[10px] text-app-muted">{t('editor.macros.f12_hint')}</span>
 
         <div className="ml-auto flex items-center gap-1.5 py-1">
           {isRecording ? (
@@ -415,7 +415,7 @@ export const MacroEditor: React.FC<MacroEditorProps> = ({ steps, onChange }) => 
                   onClick={() => moveStep(index, -1)}
                   disabled={index === 0 || isRecording}
                   className="h-3.5 text-app-muted hover:text-app-text disabled:opacity-25"
-                  title={t('common.move_up', 'Вверх')}
+                  title={t('editor.macros.move_up')}
                 >
                   <ArrowUp size={10} />
                 </button>
@@ -424,7 +424,7 @@ export const MacroEditor: React.FC<MacroEditorProps> = ({ steps, onChange }) => 
                   onClick={() => moveStep(index, 1)}
                   disabled={index === steps.length - 1 || isRecording}
                   className="h-3.5 text-app-muted hover:text-app-text disabled:opacity-25"
-                  title={t('common.move_down', 'Вниз')}
+                  title={t('editor.macros.move_down')}
                 >
                   <ArrowDown size={10} />
                 </button>

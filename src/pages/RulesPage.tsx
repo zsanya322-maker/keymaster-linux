@@ -149,8 +149,8 @@ function formatConditionLabel(condition: FrontendCondition, t: TFunction): strin
         ? `${condition.minWidth ?? '—'}..${condition.maxWidth ?? '—'} × ${condition.minHeight ?? '—'}..${condition.maxHeight ?? '—'}`
         : ''
       if (geometry) parts.push(geometry)
-      if (condition.fullscreen !== undefined) parts.push(condition.fullscreen ? 'fullscreen' : 'windowed')
-      return `Приложение / окно: ${parts.length ? parts.join(' / ') : '—'}`
+      if (condition.fullscreen !== undefined) parts.push(condition.fullscreen ? t('editor.context.fullscreen') : t('editor.context.windowed'))
+      return `${t('editor.picker.condition.contextMatch.label')}: ${parts.length ? parts.join(' / ') : '—'}`
     }
     case 'windowMatch': {
       const parts: string[] = [];
@@ -641,7 +641,7 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
             </h2>
             <div className="ml-3 flex items-center gap-0.5">
               {([
-                ['all', 'Все'], ['keyboard', 'Клавиши'], ['mouse', 'Мышь'], ['text', 'Текст'], ['macro', 'Макросы'],
+                ['all', t('editor.rules.filters.all')], ['keyboard', t('editor.rules.filters.keyboard')], ['mouse', t('editor.rules.filters.mouse')], ['text', t('nav.text')], ['macro', t('nav.macros')],
               ] as const).map(([value, label]) => (
                 <button key={value} type="button" onClick={() => setRuleKind(value)} className={`h-5 px-1.5 text-[8px] border ${ruleKind === value ? 'border-app-primary bg-app-primary/10 text-app-primary' : 'border-app-border bg-app-bg text-app-muted hover:text-app-text'}`}>{label}</button>
               ))}
@@ -705,17 +705,17 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
                 </EditorSection>
 
                 {isNewRule && (
-                  <EditorSection title="Быстрый старт">
+                  <EditorSection title={t('editor.rules.quick')}>
                     <div className="p-1.5 flex flex-wrap gap-1">
-                      <button type="button" onClick={() => setDraftRule({ ...draftRule, trigger: { type: 'keyDown', code: 0, modifiers: 0 }, actions: [{ type: 'remapKey', code: 0, modifiers: 0 }], conditions: [] })} className="h-7 px-2 border border-app-border bg-app-bg text-[9px] text-app-text hover:bg-app-surface">Переназначить клавишу</button>
-                      <button type="button" onClick={() => setDraftRule({ ...draftRule, trigger: { type: 'typedText', sequence: '', mode: 'instant', delimiters: ' \\t\\n.,;:!?', caseSensitive: true }, actions: [{ type: 'typeText', text: '', dateFormat: 'dmy', timeFormat: 'hm24' }], conditions: [] })} className="h-7 px-2 border border-app-border bg-app-bg text-[9px] text-app-text hover:bg-app-surface">Текстовая замена</button>
-                      <button type="button" onClick={() => setDraftRule({ ...draftRule, trigger: { type: 'keyDown', code: 0, modifiers: 0 }, actions: [{ type: 'runMacro', macroId: activeProfile.macros[0]?.id ?? '', playback: { speed: 1, repeatCount: 1, repeatWhileHeld: false } }], conditions: [] })} className="h-7 px-2 border border-app-border bg-app-bg text-[9px] text-app-text hover:bg-app-surface">Запуск макроса</button>
-                      <span className="h-7 px-2 inline-flex items-center text-[9px] text-app-muted">Или настройте пустое правило вручную ниже.</span>
+                      <button type="button" onClick={() => setDraftRule({ ...draftRule, trigger: { type: 'keyDown', code: 0, modifiers: 0 }, actions: [{ type: 'remapKey', code: 0, modifiers: 0 }], conditions: [] })} className="h-7 px-2 border border-app-border bg-app-bg text-[9px] text-app-text hover:bg-app-surface">{t('ruleBuilder.action_types.remapKey')}</button>
+                      <button type="button" onClick={() => setDraftRule({ ...draftRule, trigger: { type: 'typedText', sequence: '', mode: 'instant', delimiters: ' \\t\\n.,;:!?', caseSensitive: true }, actions: [{ type: 'typeText', text: '', dateFormat: 'dmy', timeFormat: 'hm24' }], conditions: [] })} className="h-7 px-2 border border-app-border bg-app-bg text-[9px] text-app-text hover:bg-app-surface">{t('editor.rules.expand')}</button>
+                      <button type="button" onClick={() => setDraftRule({ ...draftRule, trigger: { type: 'keyDown', code: 0, modifiers: 0 }, actions: [{ type: 'runMacro', macroId: activeProfile.macros[0]?.id ?? '', playback: { speed: 1, repeatCount: 1, repeatWhileHeld: false } }], conditions: [] })} className="h-7 px-2 border border-app-border bg-app-bg text-[9px] text-app-text hover:bg-app-surface">{t('editor.rules.run')}</button>
+                      <span className="h-7 px-2 inline-flex items-center text-[9px] text-app-muted">{t('editor.rules.setup')}</span>
                     </div>
                   </EditorSection>
                 )}
 
-                <EditorSection title="КОГДА">
+                <EditorSection title={t('editor.rules.when')}>
                   <div className="p-1.5 flex items-center gap-1.5 min-w-0">
                     <TriggerTypePicker
                       value={draftRule.trigger.type}
@@ -739,8 +739,8 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
                           onChange={(event) => { const mode = event.target.value as 'instant' | 'delimiter'; setDraftRule((current) => current?.trigger.type === 'typedText' ? { ...current, trigger: { ...current.trigger, mode } } : current); }}
                           className={`${selectClass} w-[112px] shrink-0 disabled:opacity-50`}
                         >
-                          <option value="instant">{t('textExpansion.instant', { defaultValue: 'Сразу' })}</option>
-                          <option value="delimiter">{t('textExpansion.delimiter', { defaultValue: 'По разделителю' })}</option>
+                          <option value="instant">{t('editor.expansion.instant')}</option>
+                          <option value="delimiter">{t('editor.expansion.delimiter')}</option>
                         </select>
                         <details className="relative shrink-0">
                           <summary className="list-none h-7 px-2 inline-flex items-center border border-app-border bg-app-bg text-[9px] text-app-muted hover:bg-app-surface cursor-pointer">
@@ -754,12 +754,12 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
                                 disabled={saving}
                                 onChange={(event) => { const caseSensitive = event.target.checked; setDraftRule((current) => current?.trigger.type === 'typedText' ? { ...current, trigger: { ...current.trigger, caseSensitive } } : current); }}
                               />
-                              {t('textExpansion.case_sensitive', { defaultValue: 'Учитывать регистр' })}
+                              {t('editor.expansion.case_sensitive')}
                             </label>
                             {draftRule.trigger.mode === 'delimiter' && (
                               <label className="block">
                                 <span className="block mb-1 text-[9px] text-app-muted">
-                                  {t('textExpansion.delimiters', { defaultValue: 'Разделители: пробел, \t, \n и знаки' })}
+                                  {t('editor.expansion.delimiters')}
                                 </span>
                                 <input
                                   type="text"
@@ -771,7 +771,7 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
                               </label>
                             )}
                             <div className="text-[9px] leading-4 text-app-muted">
-                              {t('textExpansion.undo_hint', { defaultValue: 'Ctrl+Z отменяет только последнюю текстовую подстановку.' })}
+                              {t('editor.expansion.undo_hint')}
                             </div>
                           </div>
                         </details>
@@ -821,7 +821,7 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
                             {t('common.advanced', { defaultValue: 'Доп.' })}
                           </summary>
                           <div className="absolute z-30 right-0 top-8 w-48 border border-app-border bg-app-bg shadow-lg p-2">
-                            <div className="text-[9px] text-app-muted mb-1">{t('ruleBuilder.priority_hint', { defaultValue: 'Tap-Hold timeout, ms' })}</div>
+                            <div className="text-[9px] text-app-muted mb-1">{t('ruleBuilder.placeholders.timeout')}</div>
                             <input
                               type="number"
                               min={1}
@@ -939,7 +939,7 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
                 </EditorSection>
 
                 <EditorSection
-                  title="ЕСЛИ · Ограничения"
+                  title={t('editor.rules.if')}
                   action={(
                     <button
                       type="button"
@@ -947,13 +947,13 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
                       onClick={() => setDraftRule({ ...draftRule, conditions: [...draftRule.conditions, { type: 'contextMatch', mode: 'all' }] })}
                       className="h-5 px-1.5 text-[9px] text-app-primary hover:bg-app-surface disabled:opacity-40"
                     >
-                      + Добавить ограничение
+                      {t('editor.rules.add_condition')}
                     </button>
                   )}
                 >
                   <div className="p-1.5">
                     {draftRule.conditions.length === 0 ? (
-                      <div className="h-7 px-1 flex items-center text-[10px] text-app-muted">Без ограничений — правило работает везде.</div>
+                      <div className="h-7 px-1 flex items-center text-[10px] text-app-muted">{t('editor.rules.no_conditions')}</div>
                     ) : (
                       <div className={`space-y-1 ${saving ? 'pointer-events-none opacity-60' : ''}`}>
                         {draftRule.conditions.map((condition, index) => (
@@ -975,8 +975,8 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
 
                 <details className="border border-app-border bg-app-bg group">
                   <summary className="h-7 px-2 flex items-center cursor-pointer select-none bg-app-surface/25 text-[10px] text-app-muted hover:text-app-text">
-                    Дополнительно
-                    <span className="ml-auto text-[9px]">приоритет · вкл/выкл</span>
+                    {t('common.advanced')}
+                    <span className="ml-auto text-[9px]">{t('editor.rules.advanced_summary')}</span>
                   </summary>
                   <div className="border-t border-app-border">
                     <PropertyRow label={t('ruleBuilder.priority')} hint={t('ruleBuilder.priority_hint')}>
@@ -989,7 +989,7 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
                 </details>
 
                 <EditorSection
-                  title={isTapHold ? 'СДЕЛАТЬ · короткое нажатие' : 'СДЕЛАТЬ'}
+                  title={isTapHold ? t('editor.rules.tap') : t('editor.rules.then')}
                   action={(
                     <button
                       type="button"
@@ -1033,7 +1033,7 @@ export const RulesPage: React.FC<RulesPageProps> = ({ mode = 'all' }) => {
 
                 {isTapHold && (
                   <EditorSection
-                    title="СДЕЛАТЬ · удержание"
+                    title={t('editor.rules.hold')}
                     action={(
                       <button
                         type="button"

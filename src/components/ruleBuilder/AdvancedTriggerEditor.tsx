@@ -25,6 +25,7 @@ function isAdvanced(trigger: FrontendTrigger): trigger is AdvancedTrigger {
 }
 
 function KeyList({ codes, onRemove, disabled }: { codes: number[]; onRemove: (index: number) => void; disabled?: boolean }) {
+  const { t } = useTranslation();
   if (codes.length === 0) return <span className="text-[9px] text-app-muted">—</span>;
   return (
     <div className="flex flex-wrap items-center gap-1 min-w-0">
@@ -36,7 +37,7 @@ function KeyList({ codes, onRemove, disabled }: { codes: number[]; onRemove: (in
             disabled={disabled}
             onClick={() => onRemove(index)}
             className="text-app-muted hover:text-app-danger disabled:opacity-40"
-            title="Удалить"
+            title={t('common.delete')}
           >×</button>
         </span>
       ))}
@@ -45,6 +46,7 @@ function KeyList({ codes, onRemove, disabled }: { codes: number[]; onRemove: (in
 }
 
 function DirectionList({ directions, onRemove, disabled }: { directions: GestureDirection[]; onRemove: (index: number) => void; disabled?: boolean }) {
+  const { t } = useTranslation();
   const arrows: Record<GestureDirection, string> = { up: '↑', down: '↓', left: '←', right: '→' };
   if (directions.length === 0) return <span className="text-[9px] text-app-muted">—</span>;
   return (
@@ -52,7 +54,7 @@ function DirectionList({ directions, onRemove, disabled }: { directions: Gesture
       {directions.map((direction, index) => (
         <span key={`${direction}-${index}`} className={chipClass}>
           {arrows[direction]}
-          <button type="button" disabled={disabled} onClick={() => onRemove(index)} className="text-app-muted hover:text-app-danger disabled:opacity-40">×</button>
+          <button type="button" disabled={disabled} title={t('common.delete')} onClick={() => onRemove(index)} className="text-app-muted hover:text-app-danger disabled:opacity-40">×</button>
         </span>
       ))}
     </div>
@@ -90,7 +92,7 @@ export function AdvancedTriggerEditor({ trigger, disabled = false, onChange }: P
           )}
         </div>
         <label className="w-[86px] shrink-0 flex items-center gap-1 text-[9px] text-app-muted">
-          <span>{t('advancedInput.timeout', { defaultValue: 'ms' })}</span>
+          <span>{t('editor.sequence.timeout')}</span>
           <input
             type="number"
             min={100}
@@ -156,7 +158,7 @@ export function AdvancedTriggerEditor({ trigger, disabled = false, onChange }: P
           </div>
         )}
         <label className="ml-auto w-[105px] shrink-0 flex items-center gap-1 text-[9px] text-app-muted">
-          <span>{t('advancedInput.skew', { defaultValue: 'skew' })}</span>
+          <span>{t('editor.sequence.skew')}</span>
           <input
             type="number"
             min={10}
@@ -210,7 +212,7 @@ export function AdvancedTriggerEditor({ trigger, disabled = false, onChange }: P
         </div>
       )}
       <label className="ml-auto w-[112px] shrink-0 flex items-center gap-1 text-[9px] text-app-muted">
-        <span>{t('advancedInput.distance', { defaultValue: 'px' })}</span>
+        <span>{t('editor.sequence.distance')}</span>
         <input
           type="number"
           min={4}

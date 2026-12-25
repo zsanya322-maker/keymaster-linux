@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { FrontendAction, FrontendCondition, FrontendTrigger } from '../../lib/types'
 
 type Option = {
@@ -11,13 +12,21 @@ type Option = {
 
 interface PickerProps {
   value: string
-  options: Option[]
+  kind: 'trigger' | 'action' | 'condition'
+  options: Omit<Option, 'label' | 'description'>[]
   onChange: (value: string) => void
   disabled?: boolean
   widthClass?: string
 }
 
-function CompactTypePicker({ value, options, onChange, disabled, widthClass = 'w-[190px]' }: PickerProps) {
+function CompactTypePicker({ value, kind, options: definitions, onChange, disabled, widthClass = 'w-[190px]' }: PickerProps) {
+  const { t } = useTranslation()
+  const options = useMemo(() => definitions.map((option) => ({
+    ...option,
+    label: t(`editor.picker.${kind}.${option.value}.label`),
+    description: t(`editor.picker.${kind}.${option.value}.description`),
+    group: t(`editor.picker.groups.${option.group}`),
+  })), [definitions, kind, t])
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const rootRef = useRef<HTMLDivElement>(null)
@@ -49,7 +58,7 @@ function CompactTypePicker({ value, options, onChange, disabled, widthClass = 'w
         onClick={() => { setOpen((value) => !value); setQuery('') }}
         className="h-7 w-full px-2 border border-app-border bg-app-surface/35 text-[10px] text-left text-app-text hover:bg-app-surface disabled:opacity-50 flex items-center gap-2"
       >
-        <span className="truncate">{selected?.label ?? 'Выбрать…'}</span>
+        <span className="truncate">{selected?.label ?? t('editor.picker.select')}</span>
         <span className="ml-auto text-app-muted">▾</span>
       </button>
       {open && (
@@ -59,12 +68,12 @@ function CompactTypePicker({ value, options, onChange, disabled, widthClass = 'w
               autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Найти…"
+              placeholder={t('editor.picker.search')}
               className="h-7 w-full border border-app-border bg-app-bg px-2 text-[10px] text-app-text outline-none focus:border-app-primary"
             />
           </div>
           <div className="max-h-[360px] overflow-y-auto py-1">
-            {groups.length === 0 && <div className="px-2 py-3 text-[10px] text-app-muted">Ничего не найдено</div>}
+            {groups.length === 0 && <div className="px-2 py-3 text-[10px] text-app-muted">{t('editor.picker.no_results')}</div>}
             {groups.map(([group, items]) => (
               <div key={group} className="pb-1">
                 <div className="px-2 pt-1.5 pb-1 text-[9px] uppercase tracking-wide text-app-muted">{group}</div>
@@ -88,52 +97,52 @@ function CompactTypePicker({ value, options, onChange, disabled, widthClass = 'w
   )
 }
 
-const triggerOptions: Option[] = [
-  { value: 'keyDown', label: 'Клавиша / комбинация', description: 'Обычная горячая клавиша, например Ctrl+F8.', group: 'Основные', keywords: 'hotkey keyboard' },
-  { value: 'mouseDown', label: 'Кнопка мыши', description: 'Левая, правая, средняя или боковая кнопка.', group: 'Основные', keywords: 'mouse' },
-  { value: 'typedText', label: 'Введено сокращение', description: 'Текстовая подстановка после набора последовательности.', group: 'Основные', keywords: 'text expansion' },
-  { value: 'tapHoldKeyDown', label: 'Короткое / долгое нажатие', description: 'Разные действия для tap и hold одной клавиши.', group: 'Клавиатура' },
-  { value: 'keySequence', label: 'Последовательность клавиш', description: 'Несколько клавиш строго по порядку.', group: 'Клавиатура' },
-  { value: 'leaderSequence', label: 'Лидер + последовательность', description: 'Сначала leader, затем короткая последовательность.', group: 'Клавиатура' },
-  { value: 'keyChordSet', label: 'Аккорд из 3+ клавиш', description: 'Несколько клавиш, нажатых почти одновременно.', group: 'Клавиатура' },
-  { value: 'keyUp', label: 'Клавиша отпущена', description: 'Продвинутый триггер на отпускание клавиши.', group: 'Клавиатура · дополнительно' },
-  { value: 'mouseWheel', label: 'Колесо мыши', description: 'Вертикальное или горизонтальное колесо.', group: 'Мышь' },
-  { value: 'mouseDoubleClick', label: 'Двойной клик', description: 'Двойное нажатие выбранной кнопки мыши.', group: 'Мышь' },
-  { value: 'mouseGesture', label: 'Жест мышью', description: 'Удержание кнопки + цепочка направлений.', group: 'Мышь' },
-  { value: 'mouseUp', label: 'Кнопка мыши отпущена', description: 'Продвинутый триггер на отпускание.', group: 'Мышь · дополнительно' },
-  { value: 'mouseMove', label: 'Движение мыши', description: 'Срабатывание после заданной дистанции.', group: 'Мышь · дополнительно' },
+const triggerOptions: PickerProps['options'] = [
+  { value: 'keyDown', group: 'basic', keywords: 'hotkey keyboard' },
+  { value: 'mouseDown', group: 'basic', keywords: 'mouse' },
+  { value: 'typedText', group: 'basic', keywords: 'text expansion' },
+  { value: 'tapHoldKeyDown', group: 'keyboard' },
+  { value: 'keySequence', group: 'keyboard' },
+  { value: 'leaderSequence', group: 'keyboard' },
+  { value: 'keyChordSet', group: 'keyboard' },
+  { value: 'keyUp', group: 'keyboard_advanced' },
+  { value: 'mouseWheel', group: 'mouse' },
+  { value: 'mouseDoubleClick', group: 'mouse' },
+  { value: 'mouseGesture', group: 'mouse' },
+  { value: 'mouseUp', group: 'mouse_advanced' },
+  { value: 'mouseMove', group: 'mouse_advanced' },
 ]
 
-const actionOptions: Option[] = [
-  { value: 'remapKey', label: 'Клавиша / комбинация', description: 'Нажать другую клавишу или сочетание.', group: 'Часто используемые', keywords: 'remap keyboard' },
-  { value: 'remapMouse', label: 'Кнопка мыши', description: 'Нажать другую кнопку мыши.', group: 'Часто используемые' },
-  { value: 'runMacro', label: 'Запустить макрос', description: 'Запустить макрос из библиотеки.', group: 'Часто используемые', keywords: 'macro' },
-  { value: 'typeText', label: 'Ввести текст', description: 'Напечатать текст, дату, время или буфер обмена.', group: 'Часто используемые' },
-  { value: 'launchApp', label: 'Запустить программу', description: 'Открыть EXE, ярлык, BAT или CMD.', group: 'Приложения и окна' },
-  { value: 'focusProcess', label: 'Переключиться на окно', description: 'Найти уже открытое приложение или окно.', group: 'Приложения и окна' },
-  { value: 'windowAction', label: 'Управление окном', description: 'Свернуть, развернуть, закрыть или привязать окно.', group: 'Приложения и окна' },
-  { value: 'systemVolume', label: 'Громкость', description: 'Громче, тише или mute.', group: 'Медиа и система' },
-  { value: 'mediaKey', label: 'Мультимедиа', description: 'Play/Pause, следующий, предыдущий, стоп.', group: 'Медиа и система' },
-  { value: 'monitorOff', label: 'Выключить монитор', description: 'Системная команда отключения дисплея.', group: 'Медиа и система' },
-  { value: 'toggleLayer', label: 'Переключить слой', description: 'Включить или выключить слой.', group: 'Слои' },
-  { value: 'holdLayer', label: 'Удерживать слой', description: 'Активировать слой на время удержания.', group: 'Слои' },
-  { value: 'sleep', label: 'Пауза', description: 'Системная пауза в цепочке действий.', group: 'Дополнительно' },
+const actionOptions: PickerProps['options'] = [
+  { value: 'remapKey', group: 'common', keywords: 'remap keyboard' },
+  { value: 'remapMouse', group: 'common' },
+  { value: 'runMacro', group: 'common', keywords: 'macro' },
+  { value: 'typeText', group: 'common' },
+  { value: 'launchApp', group: 'apps' },
+  { value: 'focusProcess', group: 'apps' },
+  { value: 'windowAction', group: 'apps' },
+  { value: 'systemVolume', group: 'media' },
+  { value: 'mediaKey', group: 'media' },
+  { value: 'monitorOff', group: 'media' },
+  { value: 'toggleLayer', group: 'layers' },
+  { value: 'holdLayer', group: 'layers' },
+  { value: 'sleep', group: 'advanced' },
 ]
 
-const conditionOptions: Option[] = [
-  { value: 'contextMatch', label: 'Приложение / окно', description: 'Ограничить правило процессом, заголовком или контекстом окна.', group: 'Ограничения', keywords: 'window process app context' },
-  { value: 'layerActive', label: 'Активен слой', description: 'Выполнять правило только при активном слое.', group: 'Ограничения' },
+const conditionOptions: PickerProps['options'] = [
+  { value: 'contextMatch', group: 'conditions', keywords: 'window process app context' },
+  { value: 'layerActive', group: 'conditions' },
 ]
 
 export function TriggerTypePicker({ value, onChange, disabled }: { value: FrontendTrigger['type']; onChange: (value: FrontendTrigger['type']) => void; disabled?: boolean }) {
-  return <CompactTypePicker value={value} options={triggerOptions} onChange={(next) => onChange(next as FrontendTrigger['type'])} disabled={disabled} />
+  return <CompactTypePicker value={value} kind="trigger" options={triggerOptions} onChange={(next) => onChange(next as FrontendTrigger['type'])} disabled={disabled} />
 }
 
 export function ActionTypePicker({ value, onChange, disabled }: { value: FrontendAction['type']; onChange: (value: FrontendAction['type']) => void; disabled?: boolean }) {
-  return <CompactTypePicker value={value} options={actionOptions} onChange={(next) => onChange(next as FrontendAction['type'])} disabled={disabled} widthClass="w-[170px]" />
+  return <CompactTypePicker value={value} kind="action" options={actionOptions} onChange={(next) => onChange(next as FrontendAction['type'])} disabled={disabled} widthClass="w-[170px]" />
 }
 
 export function ConditionTypePicker({ value, onChange, disabled }: { value: FrontendCondition['type']; onChange: (value: FrontendCondition['type']) => void; disabled?: boolean }) {
   const effective = value === 'windowMatch' ? 'contextMatch' : value
-  return <CompactTypePicker value={effective} options={conditionOptions} onChange={(next) => onChange(next as FrontendCondition['type'])} disabled={disabled} widthClass="w-[170px]" />
+  return <CompactTypePicker value={effective} kind="condition" options={conditionOptions} onChange={(next) => onChange(next as FrontendCondition['type'])} disabled={disabled} widthClass="w-[170px]" />
 }

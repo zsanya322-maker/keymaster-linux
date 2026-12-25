@@ -1,15 +1,59 @@
 /// System Tray setup
 use tauri::{
     App, Emitter, Manager,
-    menu::{MenuBuilder, MenuItemBuilder},
+    menu::{MenuBuilder, MenuItem, MenuItemBuilder},
     tray::TrayIconBuilder,
 };
 
 pub const MENU_SHOW: &str = "show";
-pub const MENU_RESTART_ADMIN: &str = "restart_admin";
 pub const MENU_PROFILE_PREV: &str = "profile_prev";
 pub const MENU_PROFILE_NEXT: &str = "profile_next";
 pub const MENU_QUIT: &str = "quit";
+
+#[derive(Debug, PartialEq)]
+struct TrayLabels {
+    show: &'static str,
+    previous: &'static str,
+    next: &'static str,
+    quit: &'static str,
+}
+
+fn tray_labels(language: &str) -> TrayLabels {
+    if language == "en" {
+        TrayLabels {
+            show: "Show KeyMaster Linux",
+            previous: "← Previous profile",
+            next: "Next profile →",
+            quit: "Quit",
+        }
+    } else {
+        TrayLabels {
+            show: "Показать KeyMaster Linux",
+            previous: "← Предыдущий профиль",
+            next: "Следующий профиль →",
+            quit: "Выйти",
+        }
+    }
+}
+
+struct NativeTrayMenu {
+    show: MenuItem<tauri::Wry>,
+    previous: MenuItem<tauri::Wry>,
+    next: MenuItem<tauri::Wry>,
+    quit: MenuItem<tauri::Wry>,
+}
+
+/// Update the existing items: IDs, shortcuts, enabled state and handlers stay intact.
+pub fn update_language(app: &tauri::AppHandle, language: &str) -> tauri::Result<()> {
+    if let Some(menu) = app.try_state::<NativeTrayMenu>() {
+        let labels = tray_labels(language);
+        menu.show.set_text(labels.show)?;
+        menu.previous.set_text(labels.previous)?;
+        menu.next.set_text(labels.next)?;
+        menu.quit.set_text(labels.quit)?;
+    }
+    Ok(())
+}
 
 fn show_main_window(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -53,13 +97,21 @@ fn switch_profile(direction: isize) {
 }
 
 pub fn setup_tray(app: &App) -> Result<(), Box<dyn std::error::Error>> {
+    let language = crate::shared::config::load_config().unwrap_or_default().language;
+    let labels = tray_labels(&language);
+    let native = NativeTrayMenu {
+        show: MenuItemBuilder::with_id(MENU_SHOW, labels.show).build(app)?,
+        previous: MenuItemBuilder::with_id(MENU_PROFILE_PREV, labels.previous).build(app)?,
+        next: MenuItemBuilder::with_id(MENU_PROFILE_NEXT, labels.next).build(app)?,
+        quit: MenuItemBuilder::with_id(MENU_QUIT, labels.quit).build(app)?,
+    };
     let menu = MenuBuilder::new(app)
-        .item(&MenuItemBuilder::with_id(MENU_SHOW, "Показать KeyMaster Linux").build(app)?)
+        .item(&native.show)
         .separator()
-        .item(&MenuItemBuilder::with_id(MENU_PROFILE_PREV, "← Предыдущий профиль").build(app)?)
-        .item(&MenuItemBuilder::with_id(MENU_PROFILE_NEXT, "Следующий профиль →").build(app)?)
+        .item(&native.previous)
+        .item(&native.next)
         .separator()
-        .item(&MenuItemBuilder::with_id(MENU_QUIT, "Выйти").build(app)?)
+        .item(&native.quit)
         .build()?;
 
     let icon = match app.default_window_icon() {
@@ -72,14 +124,10 @@ pub fn setup_tray(app: &App) -> Result<(), Box<dyn std::error::Error>> {
 
     let tray = TrayIconBuilder::new()
         .icon(icon)
-        .tooltip("KeyMaster Linux - active")
+        .tooltip("KeyMaster Linux")
         .menu(&menu)
         .on_menu_event(move |app, event| match event.id().as_ref() {
             MENU_SHOW => show_main_window(app),
-            MENU_RESTART_ADMIN => {
-                show_main_window(app);
-                let _ = app.emit("app-restart-admin-requested", ());
-            }
             MENU_PROFILE_PREV => switch_profile(-1),
             MENU_PROFILE_NEXT => switch_profile(1),
             MENU_QUIT => {
@@ -104,6 +152,24 @@ pub fn setup_tray(app: &App) -> Result<(), Box<dyn std::error::Error>> {
         })
         .build(app)?;
 
+    app.manage(native);
     app.manage(tray);
     Ok(())
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn linux_tray_has_four_localized_items() {
+        let en = tray_labels("en");
+        let ru = tray_labels("ru");
+        assert_eq!((en.show, en.previous, en.next, en.quit),
+                   ("Show KeyMaster Linux", "← Previous profile", "Next profile →", "Quit"));
+        assert_eq!((ru.show, ru.previous, ru.next, ru.quit),
+                   ("Показать KeyMaster Linux", "← Предыдущий профиль", "Следующий профиль →", "Выйти"));
+        assert_eq!(tray_labels("unknown"), ru);
+    }
 }

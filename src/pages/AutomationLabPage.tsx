@@ -216,7 +216,7 @@ export function AutomationLabPage() {
       const { save } = await import('@tauri-apps/plugin-dialog')
       const { writeTextFile } = await import('@tauri-apps/plugin-fs')
       const target = await save({
-        filters: [{ name: 'KeyMaster Pack', extensions: ['kmpack', 'json'] }],
+        filters: [{ name: t('automation.hub.file_filter'), extensions: ['kmpack', 'json'] }],
         defaultPath: `${pack.name.replace(/[^a-z0-9а-яё_-]+/gi, '-').toLowerCase()}.kmpack`,
       })
       if (!target) return
@@ -231,7 +231,7 @@ export function AutomationLabPage() {
     try {
       const { open } = await import('@tauri-apps/plugin-dialog')
       const { readTextFile, stat } = await import('@tauri-apps/plugin-fs')
-      const selected = await open({ filters: [{ name: 'KeyMaster Pack', extensions: ['kmpack', 'json'] }] })
+      const selected = await open({ filters: [{ name: t('automation.hub.file_filter'), extensions: ['kmpack', 'json'] }] })
       const path = Array.isArray(selected) ? selected[0] : selected
       if (!path) return
       const info = await stat(path)
@@ -268,7 +268,7 @@ export function AutomationLabPage() {
   const mcpReadOnlyConfig = `{
   "mcpServers": {
     "keymaster": {
-      "command": "C:\\\\Program Files\\\\KeyMaster-Pro\\\\KeyMaster-Pro.exe",
+      "command": "keymaster-linux",
       "args": ["--mcp"]
     }
   }
@@ -425,13 +425,13 @@ export function AutomationLabPage() {
                   <div className="border border-app-border p-2.5">
                     <div className="flex items-center gap-1.5 text-[10px] font-semibold"><ShieldCheck size={11} /> {t('automation.mcp.readonly_title')}</div>
                     <p className="mt-1 text-[9px] leading-4 text-app-muted">{t('automation.mcp.readonly_desc')}</p>
-                    <code className="mt-2 block border border-app-border bg-app-surface/30 p-2 text-[9px] select-text">KeyMaster-Pro.exe --mcp</code>
+                    <code className="mt-2 block border border-app-border bg-app-surface/30 p-2 text-[9px] select-text">keymaster-linux --mcp</code>
                     <button type="button" onClick={() => void copyText(mcpReadOnlyConfig)} className={`${buttonClass} mt-2`}>{t('automation.mcp.copy_config')}</button>
                   </div>
                   <div className="border border-app-warning/50 p-2.5">
                     <div className="flex items-center gap-1.5 text-[10px] font-semibold"><AlertTriangle size={11} /> {t('automation.mcp.write_title')}</div>
                     <p className="mt-1 text-[9px] leading-4 text-app-muted">{t('automation.mcp.write_desc')}</p>
-                    <code className="mt-2 block border border-app-border bg-app-surface/30 p-2 text-[9px] select-text">KeyMaster-Pro.exe --mcp-write</code>
+                    <code className="mt-2 block border border-app-border bg-app-surface/30 p-2 text-[9px] select-text">keymaster-linux --mcp-write</code>
                     <button type="button" onClick={() => void copyText(mcpWriteConfig)} className={`${buttonClass} mt-2`}>{t('automation.mcp.copy_config')}</button>
                   </div>
                 </div>

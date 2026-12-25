@@ -24,7 +24,7 @@ function compactProfileContext(profile: Profile) {
 }
 
 export function buildComposerSystemPrompt(profile: Profile): string {
-  return `You are the KeyMaster Pro automation composer.
+  return `You are the KeyMaster Linux automation composer.
 Return ONLY one JSON object. No markdown fences and no prose outside JSON.
 The JSON must use draft format version 1:
 {
@@ -70,15 +70,15 @@ Allowed actions:
 - {"type":"systemVolume","action":"mute|up|down"}
 - {"type":"mediaKey","key":"play_pause|next|prev|stop"}
 - {"type":"windowAction","action":"snap_left|snap_right|snap_center|minimize|maximize|close"}
-- {"type":"launchApp","path":"C:\\\\..."}
-- {"type":"focusProcess","process":"app.exe","title":"optional"}
+- {"type":"launchApp","path":"/usr/bin/firefox"}
+- {"type":"focusProcess","process":"firefox","title":"optional"}
 - {"type":"sleep"}
 - {"type":"monitorOff"}
 
 Allowed conditions:
 - {"type":"layerActive","layerId":"existing-layer-id"}
-- {"type":"contextMatch","process":"chrome.exe","path":null,"title":null,"className":null,"virtualDesktopId":null,"monitorId":null,"minWidth":null,"maxWidth":null,"minHeight":null,"maxHeight":null,"fullscreen":null,"mode":"any|all"}
-- {"type":"windowMatch","process":"chrome.exe","title":"optional"}
+- {"type":"contextMatch","process":"firefox","path":null,"title":null,"className":null,"virtualDesktopId":null,"monitorId":null,"minWidth":null,"maxWidth":null,"minHeight":null,"maxHeight":null,"fullscreen":null,"mode":"any|all"}
+- {"type":"windowMatch","process":"firefox","title":"optional"}
 
 Do not invent a layerId that is not in profile context. If a requested automation cannot be represented safely by this schema, return a draft with zero rules and explain the limitation in summary. Never emit shell commands unless the user explicitly asks to launch a specific executable path. Prefer deterministic KeyMaster actions over vague GUI clicking.
 

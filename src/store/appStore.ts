@@ -138,7 +138,7 @@ export const useAppStore = create<AppState>((set) => ({
       if (!serverConfig.languageUserSelected) {
         // Старые версии записывали `en` как технический default, поэтому по
         // одному полю language нельзя понять, выбирал ли его пользователь.
-        // Один раз берём язык Windows/WebView и фиксируем выбор маркером.
+        // Один раз берём язык Linux/WebView и фиксируем выбор маркером.
         const language = systemUiLanguage()
         const migratedConfig: AppConfig = {
           ...serverConfig,

@@ -71,9 +71,9 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                 />
                 <div className="shrink-0 flex items-center gap-0.5">
                   {([
-                    ['{{date}}', 'Дата'],
-                    ['{{time}}', 'Время'],
-                    ['{{clipboard}}', 'Буфер'],
+                    ['{{date}}', 'date'],
+                    ['{{time}}', 'time'],
+                    ['{{clipboard}}', 'clipboard'],
                   ] as const).map(([token, label]) => (
                     <button
                       key={token}
@@ -82,7 +82,7 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                       className="h-7 px-1.5 border border-app-border bg-app-bg text-[9px] text-app-muted hover:bg-app-surface hover:text-app-text"
                       title={token}
                     >
-                      {t(`textExpansion.token_${label}`, { defaultValue: label })}
+                      {t(`editor.expansion.token_${label}`)}
                     </button>
                   ))}
                 </div>
@@ -92,7 +92,7 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                   </summary>
                   <div className="absolute z-40 right-0 top-8 w-56 border border-app-border bg-app-bg shadow-lg p-2 space-y-2">
                     <label className="block">
-                      <span className="block mb-1 text-[9px] text-app-muted">{t('textExpansion.date_format', { defaultValue: 'Формат даты' })}</span>
+                      <span className="block mb-1 text-[9px] text-app-muted">{t('editor.expansion.date_format')}</span>
                       <select
                         value={action.dateFormat}
                         onChange={(event) => onChange({ ...action, dateFormat: event.target.value as 'dmy' | 'ymd' | 'mdy' })}
@@ -104,7 +104,7 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                       </select>
                     </label>
                     <label className="block">
-                      <span className="block mb-1 text-[9px] text-app-muted">{t('textExpansion.time_format', { defaultValue: 'Формат времени' })}</span>
+                      <span className="block mb-1 text-[9px] text-app-muted">{t('editor.expansion.time_format')}</span>
                       <select
                         value={action.timeFormat}
                         onChange={(event) => onChange({ ...action, timeFormat: event.target.value as 'hm24' | 'hms24' | 'hm12' })}
@@ -116,7 +116,7 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                       </select>
                     </label>
                     <div className="text-[9px] leading-4 text-app-muted">
-                      {t('textExpansion.clipboard_lazy', { defaultValue: 'Буфер обмена читается только если сработал шаблон с {{clipboard}}.' })}
+                      {t('editor.expansion.clipboard_lazy', { token: '{{clipboard}}' })}
                     </div>
                   </div>
                 </details>
@@ -126,10 +126,10 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
             {action.type === 'runMacro' && (
               <>
                 {macros.length === 0 ? (
-                  <div className="h-7 flex-1 flex items-center text-[10px] text-app-danger">Сначала создайте макрос во вкладке «Макросы».</div>
+                  <div className="h-7 flex-1 flex items-center text-[10px] text-app-danger">{t('editor.macros.create_first')}</div>
                 ) : (
                   <select value={action.macroId} onChange={(event) => onChange({ ...action, macroId: event.target.value })} className={`${selectClass} flex-1 min-w-0`}>
-                    {!action.macroId && <option value="">Выберите макрос…</option>}
+                    {!action.macroId && <option value="">{t('editor.macros.select')}</option>}
                     {macros.map((macro) => <option key={macro.id} value={macro.id}>{macro.name}</option>)}
                   </select>
                 )}
@@ -143,21 +143,21 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                   }}
                   className="h-7 px-2 inline-flex items-center gap-1 border border-app-border bg-app-bg text-[9px] text-app-text hover:bg-app-surface disabled:opacity-35"
                 >
-                  <Play size={10} /> Тест
+                  <Play size={10} /> {t('macro.preview')}
                 </button>
-                <button type="button" onClick={() => void invoke('ipc_call', { method: 'macro.stop_playback' })} className="h-7 w-7 inline-flex items-center justify-center border border-app-border bg-app-bg text-app-muted hover:bg-app-surface" title="Стоп"><Square size={9} /></button>
+                <button type="button" onClick={() => void invoke('ipc_call', { method: 'macro.stop_playback' })} className="h-7 w-7 inline-flex items-center justify-center border border-app-border bg-app-bg text-app-muted hover:bg-app-surface" title={t('macro.stop_playback')}><Square size={9} /></button>
                 <details className="relative shrink-0">
-                  <summary className="list-none h-7 px-2 inline-flex items-center border border-app-border bg-app-bg text-[9px] text-app-muted hover:bg-app-surface cursor-pointer">Доп.</summary>
+                  <summary className="list-none h-7 px-2 inline-flex items-center border border-app-border bg-app-bg text-[9px] text-app-muted hover:bg-app-surface cursor-pointer">{t('common.advanced')}</summary>
                   <div className="absolute z-40 right-0 top-8 w-60 border border-app-border bg-app-bg shadow-lg p-2 space-y-2">
-                    <label className="block"><span className="block mb-1 text-[9px] text-app-muted">Скорость</span>
+                    <label className="block"><span className="block mb-1 text-[9px] text-app-muted">{t('macro.playback_speed')}</span>
                       <select value={action.playback.speed} onChange={(event) => onChange({ ...action, playback: { ...action.playback, speed: Number.parseFloat(event.target.value) || 1 } })} className={`${selectClass} w-full`}>
                         {[0.5, 0.75, 1, 1.25, 1.5, 2, 3, 5].map((speed) => <option key={speed} value={speed}>{speed}×</option>)}
                       </select>
                     </label>
-                    <label className="block"><span className="block mb-1 text-[9px] text-app-muted">Повторов</span>
+                    <label className="block"><span className="block mb-1 text-[9px] text-app-muted">{t('macro.repeat_count')}</span>
                       <input type="number" min={1} max={10000} value={action.playback.repeatCount} disabled={action.playback.repeatWhileHeld} onChange={(event) => onChange({ ...action, playback: { ...action.playback, repeatCount: Math.max(1, Math.min(10000, Number.parseInt(event.target.value, 10) || 1)) } })} className={`${controlClass} w-full font-mono disabled:opacity-40`} />
                     </label>
-                    <label className="flex items-center gap-2 text-[10px] text-app-text cursor-pointer"><input type="checkbox" checked={action.playback.repeatWhileHeld} onChange={(event) => onChange({ ...action, playback: { ...action.playback, repeatWhileHeld: event.target.checked } })} />Повторять, пока удерживается триггер</label>
+                    <label className="flex items-center gap-2 text-[10px] text-app-text cursor-pointer"><input type="checkbox" checked={action.playback.repeatWhileHeld} onChange={(event) => onChange({ ...action, playback: { ...action.playback, repeatWhileHeld: event.target.checked } })} />{t('macro.repeat_while_held')}</label>
                   </div>
                 </details>
               </>
@@ -258,7 +258,7 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                     const selected = await open({
                       multiple: false,
                       directory: false,
-                      filters: [{ name: 'Applications', extensions: ['exe', 'lnk', 'bat', 'cmd'] }],
+                      title: t('ruleBuilder.placeholders.app_path'),
                     });
                     if (selected) onChange({ ...action, path: typeof selected === 'string' ? selected : selected[0] });
                   }}
@@ -303,7 +303,7 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                     }
                   }}
                   className="h-7 px-2 shrink-0 inline-flex items-center gap-1 border border-app-border bg-app-bg text-[10px] text-app-text hover:bg-app-surface"
-                  title={t('ruleBuilder.hints.capture_window_3s', { defaultValue: 'Захват через 3 сек — переключитесь на нужное окно' })}
+                  title={t('editor.context.capture_hint')}
                 >
                   <Crosshair size={11} />
                   {t('ruleBuilder.buttons.capture')}

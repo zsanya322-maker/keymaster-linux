@@ -12,10 +12,13 @@ import ru from './locales/ru.json'
 import en from './locales/en.json'
 import automationRu from './locales/automation.ru.json'
 import automationEn from './locales/automation.en.json'
+import editorRu from './locales/editor.ru.json'
+import editorEn from './locales/editor.en.json'
 
 const ruTranslation = {
   ...ru,
   automation: automationRu,
+  editor: editorRu,
   nav: {
     ...ru.nav,
     rules: 'Правила',
@@ -127,6 +130,7 @@ const ruTranslation = {
 const enTranslation = {
   ...en,
   automation: automationEn,
+  editor: editorEn,
   nav: {
     ...en.nav,
     rules: 'Rules',

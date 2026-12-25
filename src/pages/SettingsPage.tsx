@@ -235,7 +235,7 @@ export function SettingsPage() {
 
   const changeLanguage = (language: 'ru' | 'en') => {
     void i18n.changeLanguage(language);
-    setConfig({ language });
+    setConfig({ language, languageUserSelected: true });
   };
 
   const handleCheckForUpdates = async () => {
@@ -320,15 +320,6 @@ export function SettingsPage() {
     }
   };
 
-  const handleRestartAsAdmin = async () => {
-    try {
-      await useAppStore.getState().flushConfig();
-      await invoke('restart_as_admin');
-    } catch (error: unknown) {
-      triggerToast(t('settings.toast_admin_restart_failed', { error: String(error) }), 'error');
-    }
-  };
-
   const handleOpenLogsFolder = async () => {
     if (!daemonConnected) {
       triggerToast(t('status.daemon_disconnected', { defaultValue: 'Демон отключён' }), 'warning');
@@ -398,7 +389,7 @@ export function SettingsPage() {
                 </SettingRow>
               </Section>
 
-              <Section title={t('settings.profile_automation', { defaultValue: 'Профили и автопереключение' })}><ProfileAutomationPanel /></Section>
+              <Section title={t('settings.profile_automation')}><ProfileAutomationPanel /></Section>
 
               <AIProviderSettings />
 
@@ -590,16 +581,6 @@ export function SettingsPage() {
                       <RefreshCw size={13} className={daemonBusy ? 'animate-spin' : ''} />
                       {t('settings.daemon_restart_label')}
                     </button>
-                    {!isElevated && (
-                      <button
-                        type="button"
-                        onClick={() => void handleRestartAsAdmin()}
-                        className="h-8 px-3 inline-flex items-center gap-2 border border-app-primary bg-app-primary text-xs text-white hover:bg-app-primary-hover"
-                      >
-                        <Shield size={13} />
-                        {t('settings.daemon_elevation_restart')}
-                      </button>
-                    )}
                   </div>
                 </SettingRow>
               </Section>
@@ -613,7 +594,7 @@ export function SettingsPage() {
                 </SettingRow>
                 <SettingRow
                   title={t('settings.daemon_mouse_hook')}
-                  description={t('settings.runtime_apply_hint', { defaultValue: 'Изменение применяется работающим daemon автоматически.' })}
+                  description={t('settings.runtime_apply_hint')}
                 >
                   <div className="flex justify-end"><Toggle checked={config.mouseHookEnabled} onChange={() => void handleToggle('mouseHookEnabled')} /></div>
                 </SettingRow>
@@ -646,31 +627,29 @@ export function SettingsPage() {
                     <span className="text-app-text">{daemonConnected ? t('status.connected') : t('status.disconnected')}</span>
                   </div>
                 </SettingRow>
-                <SettingRow title={t('settings.logs_runtime_metrics', { defaultValue: 'Текущая диагностика' })} stacked>
+                <SettingRow title={t('settings.logs_runtime_metrics')} stacked>
                   <div className="grid grid-cols-2 lg:grid-cols-4 border border-app-border bg-app-bg">
                     <div className="p-3 border-r border-b lg:border-b-0 border-app-border/60">
-                      <div className="text-[10px] text-app-muted">Keystrokes</div>
+                      <div className="text-[10px] text-app-muted">{t('settings.logs_keystrokes')}</div>
                       <div className="mt-1 text-xs font-mono text-app-text">{diagnostics.keystrokes}</div>
                     </div>
                     <div className="p-3 border-b lg:border-b-0 lg:border-r border-app-border/60">
-                      <div className="text-[10px] text-app-muted">CPU</div>
+                      <div className="text-[10px] text-app-muted">{t('settings.logs_cpu')}</div>
                       <div className="mt-1 text-xs font-mono text-app-text">{diagnostics.cpu.toFixed(1)}%</div>
                     </div>
                     <div className="p-3 border-r border-app-border/60">
-                      <div className="text-[10px] text-app-muted">RAM</div>
+                      <div className="text-[10px] text-app-muted">{t('settings.logs_ram')}</div>
                       <div className="mt-1 text-xs font-mono text-app-text">{diagnostics.ram.toFixed(1)} MB</div>
                     </div>
                     <div className="p-3">
-                      <div className="text-[10px] text-app-muted">Latency</div>
+                      <div className="text-[10px] text-app-muted">{t('settings.logs_latency')}</div>
                       <div className="mt-1 text-xs font-mono text-app-text">{diagnostics.latency.toFixed(2)} ms</div>
                     </div>
                   </div>
                 </SettingRow>
                 <SettingRow
-                  title={t('settings.logs_live_note', { defaultValue: 'Отображение логов' })}
-                  description={t('settings.logs_live_note_desc', {
-                    defaultValue: 'Здесь больше не показываются тестовые строки. Полный журнал открывается из реальной папки логов daemon.',
-                  })}
+                  title={t('settings.logs_live_note')}
+                  description={t('settings.logs_live_note_desc')}
                 >
                   <div className="flex justify-end text-app-muted"><Activity size={14} /></div>
                 </SettingRow>

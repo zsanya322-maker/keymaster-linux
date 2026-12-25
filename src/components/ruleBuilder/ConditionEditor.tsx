@@ -93,7 +93,7 @@ export const ConditionEditor: React.FC<ConditionEditorProps> = ({ condition, onC
           ? 'border-amber-500/60 bg-amber-500/10 text-amber-500 cursor-not-allowed'
           : 'border-app-border bg-app-bg text-app-text hover:bg-app-surface'
       }`}
-      title="Capture active context"
+      title={t('editor.context.capture')}
     >
       <Crosshair size={11} />
       {isCapturing
@@ -126,26 +126,26 @@ export const ConditionEditor: React.FC<ConditionEditorProps> = ({ condition, onC
           {condition.type === 'contextMatch' && (
             <div className="space-y-1.5">
               <div className="grid grid-cols-[minmax(105px,1fr)_minmax(105px,1fr)_76px_auto] gap-1.5 items-start">
-                <input className={controlClass} placeholder="Процесс, например chrome.exe" value={condition.process || ''} onChange={(event) => onChange({ ...condition, process: event.target.value || undefined })} />
-                <input className={controlClass} placeholder="Заголовок содержит…" value={condition.title || ''} onChange={(event) => onChange({ ...condition, title: event.target.value || undefined })} />
+                <input className={controlClass} placeholder={t('editor.context.process')} value={condition.process || ''} onChange={(event) => onChange({ ...condition, process: event.target.value || undefined })} />
+                <input className={controlClass} placeholder={t('editor.context.title')} value={condition.title || ''} onChange={(event) => onChange({ ...condition, title: event.target.value || undefined })} />
                 <select className={controlClass} value={condition.mode} onChange={(event) => onChange({ ...condition, mode: event.target.value as 'any' | 'all' })}>
-                  <option value="all">Все поля</option><option value="any">Любое поле</option>
+                  <option value="all">{t('editor.context.all')}</option><option value="any">{t('editor.context.any')}</option>
                 </select>
                 {captureButton}
               </div>
               <details className="border border-app-border/60 bg-app-surface/20">
-                <summary className="h-6 px-2 flex items-center cursor-pointer select-none text-[10px] text-app-muted">Дополнительно</summary>
+                <summary className="h-6 px-2 flex items-center cursor-pointer select-none text-[10px] text-app-muted">{t('common.advanced')}</summary>
                 <div className="grid grid-cols-2 gap-1.5 p-1.5 border-t border-app-border/60">
-                  <input className={controlClass} placeholder="Путь содержит…" value={condition.path || ''} onChange={(event) => onChange({ ...condition, path: event.target.value || undefined })} />
-                  <input className={controlClass} placeholder="Класс окна" value={condition.className || ''} onChange={(event) => onChange({ ...condition, className: event.target.value || undefined })} />
-                  <input className={controlClass} placeholder="ID рабочего стола" value={condition.virtualDesktopId || ''} onChange={(event) => onChange({ ...condition, virtualDesktopId: event.target.value || undefined })} />
-                  <input className={controlClass} placeholder="ID монитора" value={condition.monitorId || ''} onChange={(event) => onChange({ ...condition, monitorId: event.target.value || undefined })} />
-                  <input className={controlClass} type="number" placeholder="min width" value={condition.minWidth ?? ''} onChange={(event) => onChange({ ...condition, minWidth: event.target.value ? Number(event.target.value) : undefined })} />
-                  <input className={controlClass} type="number" placeholder="max width" value={condition.maxWidth ?? ''} onChange={(event) => onChange({ ...condition, maxWidth: event.target.value ? Number(event.target.value) : undefined })} />
-                  <input className={controlClass} type="number" placeholder="min height" value={condition.minHeight ?? ''} onChange={(event) => onChange({ ...condition, minHeight: event.target.value ? Number(event.target.value) : undefined })} />
-                  <input className={controlClass} type="number" placeholder="max height" value={condition.maxHeight ?? ''} onChange={(event) => onChange({ ...condition, maxHeight: event.target.value ? Number(event.target.value) : undefined })} />
+                  <input className={controlClass} placeholder={t('editor.context.path')} value={condition.path || ''} onChange={(event) => onChange({ ...condition, path: event.target.value || undefined })} />
+                  <input className={controlClass} placeholder={t('editor.context.class')} value={condition.className || ''} onChange={(event) => onChange({ ...condition, className: event.target.value || undefined })} />
+                  <input className={controlClass} placeholder={t('editor.context.desktop')} value={condition.virtualDesktopId || ''} onChange={(event) => onChange({ ...condition, virtualDesktopId: event.target.value || undefined })} />
+                  <input className={controlClass} placeholder={t('editor.context.monitor')} value={condition.monitorId || ''} onChange={(event) => onChange({ ...condition, monitorId: event.target.value || undefined })} />
+                  <input className={controlClass} type="number" placeholder={t('editor.context.minWidth')} value={condition.minWidth ?? ''} onChange={(event) => onChange({ ...condition, minWidth: event.target.value ? Number(event.target.value) : undefined })} />
+                  <input className={controlClass} type="number" placeholder={t('editor.context.maxWidth')} value={condition.maxWidth ?? ''} onChange={(event) => onChange({ ...condition, maxWidth: event.target.value ? Number(event.target.value) : undefined })} />
+                  <input className={controlClass} type="number" placeholder={t('editor.context.minHeight')} value={condition.minHeight ?? ''} onChange={(event) => onChange({ ...condition, minHeight: event.target.value ? Number(event.target.value) : undefined })} />
+                  <input className={controlClass} type="number" placeholder={t('editor.context.maxHeight')} value={condition.maxHeight ?? ''} onChange={(event) => onChange({ ...condition, maxHeight: event.target.value ? Number(event.target.value) : undefined })} />
                   <select className={`${controlClass} col-span-2`} value={condition.fullscreen === undefined ? 'any' : condition.fullscreen ? 'true' : 'false'} onChange={(event) => onChange({ ...condition, fullscreen: event.target.value === 'any' ? undefined : event.target.value === 'true' })}>
-                    <option value="any">Режим окна: любой</option><option value="true">Полный экран</option><option value="false">Оконный режим</option>
+                    <option value="any">{t('editor.context.mode')}</option><option value="true">{t('editor.context.fullscreen')}</option><option value="false">{t('editor.context.windowed')}</option>
                   </select>
                 </div>
               </details>

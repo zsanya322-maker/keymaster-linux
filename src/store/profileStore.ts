@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { invoke } from '../lib/ipc'
 import { triggerToast } from '../lib/toast'
+import i18n from '../i18n'
 import type { Profile } from '../lib/types'
 
 interface ProfileState {
@@ -36,7 +37,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       })
       return true
     } catch (error) {
-      mutationFailed('Не удалось загрузить профили', error)
+      mutationFailed(i18n.t('profiles_menu.load_failed'), error)
       return false
     }
   },
@@ -47,7 +48,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       set({ activeProfileId: id })
       return true
     } catch (error) {
-      mutationFailed('Не удалось активировать профиль', error)
+      mutationFailed(i18n.t('profiles_menu.activate_failed'), error)
       return false
     }
   },
@@ -59,7 +60,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       set({ profiles: profiles.map(item => item.id === profile.id ? profile : item) })
       return true
     } catch (error) {
-      mutationFailed(`Не удалось сохранить профиль “${profile.name}”`, error)
+      mutationFailed(i18n.t('profiles_menu.save_failed', { name: profile.name }), error)
       return false
     }
   },
@@ -68,7 +69,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     try {
       const newProfile: Profile = {
         id: crypto.randomUUID(),
-        name: 'New Profile',
+        name: i18n.t('profiles_menu.new_name'),
         isDefault: false,
         linkedApps: [],
         bindings: [],
@@ -82,7 +83,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       await invoke('ipc_call', { method: 'profile.create', params: newProfile })
       return await get().loadProfiles()
     } catch (error) {
-      mutationFailed('Не удалось создать профиль', error)
+      mutationFailed(i18n.t('profiles_menu.create_failed'), error)
       return false
     }
   },
@@ -92,7 +93,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       await invoke('ipc_call', { method: 'profile.rename', params: { id, name } })
       return await get().loadProfiles()
     } catch (error) {
-      mutationFailed('Не удалось переименовать профиль', error)
+      mutationFailed(i18n.t('profiles_menu.rename_failed'), error)
       return false
     }
   },
@@ -102,7 +103,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       await invoke('ipc_call', { method: 'profile.duplicate', params: { id, newId: crypto.randomUUID(), name } })
       return await get().loadProfiles()
     } catch (error) {
-      mutationFailed('Не удалось дублировать профиль', error)
+      mutationFailed(i18n.t('profiles_menu.duplicate_failed'), error)
       return false
     }
   },
@@ -112,7 +113,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       await invoke('ipc_call', { method: 'profile.reorder', params: { ids } })
       return await get().loadProfiles()
     } catch (error) {
-      mutationFailed('Не удалось изменить порядок профилей', error)
+      mutationFailed(i18n.t('profiles_menu.reorder_failed'), error)
       return false
     }
   },
@@ -122,15 +123,15 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     const profile = state.profiles.find(item => item.id === id)
 
     if (!profile) {
-      triggerToast('Профиль для удаления не найден', 'error')
+      triggerToast(i18n.t('profiles_menu.delete_not_found'), 'error')
       return false
     }
     if (profile.isDefault) {
-      triggerToast('Профиль по умолчанию нельзя удалить', 'warning')
+      triggerToast(i18n.t('profiles_menu.delete_default'), 'warning')
       return false
     }
     if (state.activeProfileId === id) {
-      triggerToast('Сначала переключитесь на другой профиль, затем удалите этот', 'warning')
+      triggerToast(i18n.t('profiles_menu.delete_active'), 'warning')
       return false
     }
 
@@ -138,7 +139,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       await invoke('ipc_call', { method: 'profile.delete', params: { id } })
       return await get().loadProfiles()
     } catch (error) {
-      mutationFailed('Не удалось удалить профиль', error)
+      mutationFailed(i18n.t('profiles_menu.delete_failed'), error)
       return false
     }
   },

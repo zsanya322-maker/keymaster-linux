@@ -282,7 +282,7 @@ pub fn get_gui_config() -> Result<serde_json::Value, String> {
 /// десериализуется обратно в AppConfig. Поэтому неизвестные типы/некорректные
 /// значения не могут тихо записать повреждённый config.json.
 #[tauri::command]
-pub fn update_gui_config(patch: serde_json::Value) -> Result<serde_json::Value, String> {
+pub fn update_gui_config(app: tauri::AppHandle, patch: serde_json::Value) -> Result<serde_json::Value, String> {
     let current = crate::shared::config::load_config()?;
     let mut merged = serde_json::to_value(current)
         .map_err(|e| format!("Ошибка сериализации текущего config: {}", e))?;
@@ -304,6 +304,11 @@ pub fn update_gui_config(patch: serde_json::Value) -> Result<serde_json::Value, 
     let validated: crate::shared::types::AppConfig = serde_json::from_value(merged)
         .map_err(|e| format!("Некорректное значение конфигурации: {}", e))?;
     crate::shared::config::save_config(&validated)?;
+    if patch_object.contains_key("language") {
+        if let Err(error) = super::tray::update_language(&app, &validated.language) {
+            warn!("Could not update tray language: {}", error);
+        }
+    }
 
     serde_json::to_value(validated)
         .map_err(|e| format!("Ошибка сериализации сохранённого config: {}", e))
