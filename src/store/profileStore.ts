@@ -6,6 +6,7 @@ import type { Profile } from '../lib/types'
 
 interface ProfileState {
   profiles: Profile[]
+  recoveryProfileIds: string[]
   activeProfileId: string | null
 
   loadProfiles: () => Promise<boolean>
@@ -26,13 +27,15 @@ function mutationFailed(action: string, error: unknown) {
 
 export const useProfileStore = create<ProfileState>((set, get) => ({
   profiles: [],
+  recoveryProfileIds: [],
   activeProfileId: null,
 
   loadProfiles: async () => {
     try {
-      const res = await invoke<{ profiles: Profile[], active: string }>('ipc_call', { method: 'profile.list' })
+      const res = await invoke<{ profiles: Profile[], active: string, recoveryProfileIds?: string[] }>('ipc_call', { method: 'profile.list' })
       set({
         profiles: res.profiles.map(profile => ({ ...profile, bindings: profile.bindings ?? [], macros: profile.macros ?? [], order: profile.order ?? 0 })),
+        recoveryProfileIds: res.recoveryProfileIds ?? [],
         activeProfileId: res.active,
       })
       return true

@@ -22,9 +22,9 @@ use crate::shared::types::Profile;
 pub const PROFILE_SCHEMA_VERSION: u32 = 7;
 
 #[derive(Debug, Clone)]
-struct LoadedProfile {
-    profile: Profile,
-    healthy: bool,
+pub(crate) struct LoadedProfile {
+    pub(crate) profile: Profile,
+    pub(crate) healthy: bool,
 }
 
 /// Каталог данных приложения: $XDG_DATA_HOME/keymaster-linux
@@ -459,7 +459,7 @@ fn protect_invalid_source(path: &Path, reason: &str) {
     }
 }
 
-fn load_profile_state(id: &str) -> Result<LoadedProfile, String> {
+pub(crate) fn load_profile_state(id: &str) -> Result<LoadedProfile, String> {
     let path = profile_path(id)?;
 
     if !path.exists() {
@@ -782,6 +782,25 @@ fn timestamp_for_filename() -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recovery_is_determined_by_file_health_not_the_display_name() {
+        let id = format!("test-recovery-label-{}", uuid::Uuid::new_v4());
+        // A valid profile is allowed to have the exact generated placeholder name.
+        let legitimate = recovery_profile(&id);
+        save_profile(&legitimate).unwrap();
+        let healthy = load_profile_state(&id).unwrap();
+        assert!(healthy.healthy);
+        assert_eq!(healthy.profile.name, legitimate.name);
+
+        let path = profile_path(&id).unwrap();
+        fs::write(&path, "broken JSON").unwrap();
+        let damaged = load_profile_state(&id).unwrap();
+        assert!(!damaged.healthy);
+        assert_eq!(damaged.profile.name, legitimate.name);
+        assert_eq!(fs::read_to_string(&path).unwrap(), "broken JSON");
+        let _ = fs::remove_file(path);
+    }
 
     #[test]
     fn test_invalid_json_is_not_overwritten() {

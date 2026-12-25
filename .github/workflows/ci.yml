@@ -47,6 +47,9 @@ jobs:
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Frontend regression tests
+        run: pnpm test
+
       - name: Type-check and build frontend
         run: pnpm build
 

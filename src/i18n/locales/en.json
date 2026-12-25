@@ -103,7 +103,8 @@
     "fullscreen": "Fullscreen",
     "windowed": "Windowed",
     "backup": "Backup",
-    "restore": "Restore"
+    "restore": "Restore",
+    "recovery_name": "{{id}} (load error)"
   },
   "footer": {
     "daemon_on": "Daemon ON",
@@ -375,7 +376,7 @@
     "autostart_enabled": "Autostart enabled",
     "autostart_disabled": "Autostart disabled",
     "restore_mouse": "Restore mouse after macro",
-    "restore_mouse_desc": "After a macro finishes, the cursor returns to where it was before the macro ran.",
+    "restore_mouse_desc": "Returns the cursor to its original position after playback when absolute pointer positioning is available (X11/XWayland).",
     "tap_hold_timeout": "Tap-Hold Timeout",
     "tap_hold_timeout_desc": "Delay before a tap is considered a hold (Kanata-style)",
     "close_to_tray": "Minimize to tray on close",

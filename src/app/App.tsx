@@ -47,13 +47,19 @@ function App() {
   const { t, i18n } = useTranslation()
   const { config, daemonConnected, setDaemonConnected, loadConfig, sidebarOpen, toggleSidebar } = useAppStore()
   const { activeCategory, setActiveCategory, rulesDirty, setRulesDirty } = useKeyMasterStore()
-  const { profiles, activeProfileId, activateProfile } = useProfileStore()
+  const { profiles, recoveryProfileIds, activeProfileId, activateProfile } = useProfileStore()
   const { toasts, showToast, dismissToast } = useToastQueue()
 
   useDaemonConnection()
 
   const activeProfile = profiles.find((profile) => profile.id === activeProfileId)
-  const activeProfileName = activeProfile?.name ?? t('profiles_menu.default_name')
+  // Display only; profile editing, exporting and IPC always use the original records.
+  const recoveryIds = new Set(recoveryProfileIds)
+  const displayProfiles = profiles.map(profile => recoveryIds.has(profile.id)
+    ? { ...profile, name: t('profiles_menu.recovery_name', { id: profile.id }) }
+    : profile)
+  const activeProfileName = displayProfiles.find(profile => profile.id === activeProfileId)?.name
+    ?? t('profiles_menu.default_name')
   const theme = config.theme
   const scale = config.scale || 0.85
 
@@ -84,16 +90,12 @@ function App() {
 
   useEffect(() => {
     if (!isInitialized) return
-    for (const profile of profiles) {
-      if (profile.name.includes('Ошибка загрузки') && !recoveryNotified.current.has(profile.id)) {
-        recoveryNotified.current.add(profile.id)
-        showToast(
-          t('profiles_menu.recovery_failed', { id: profile.id }),
-          'warning',
-        )
-      }
+    const previous = recoveryNotified.current
+    recoveryNotified.current = new Set(recoveryProfileIds)
+    for (const id of recoveryProfileIds) {
+      if (!previous.has(id)) showToast(t('profiles_menu.recovery_failed', { id }), 'warning')
     }
-  }, [profiles, showToast, t, isInitialized])
+  }, [recoveryProfileIds, showToast, t, isInitialized])
 
   useEffect(() => {
     document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language
@@ -291,7 +293,7 @@ function App() {
   return (
     <div className="flex flex-col h-screen bg-app-bg text-app-text select-none font-sans overflow-hidden" style={rootStyle}>
       <ShellMenuBar
-        profiles={profiles}
+        profiles={displayProfiles}
         activeProfileId={activeProfileId}
         activeProfileRulesCount={activeProfile?.rules.length ?? 0}
         daemonConnected={daemonConnected}
@@ -316,7 +318,7 @@ function App() {
         sidebarOpen={sidebarOpen}
         isRulesWorkspace={isRulesWorkspace}
         daemonConnected={daemonConnected}
-        profiles={profiles}
+        profiles={displayProfiles}
         activeProfileId={activeProfileId}
         search={shellSearch}
         onToggleSidebar={toggleSidebar}

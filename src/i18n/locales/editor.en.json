@@ -85,7 +85,7 @@
       },
       "typeText": {
         "label": "Type text",
-        "description": "Type text, the date, the time, or clipboard contents."
+        "description": "Types text and expanded tokens using a US key layout. Non-ASCII characters, including Cyrillic, are skipped."
       },
       "launchApp": {
         "label": "Launch an application",
@@ -97,7 +97,7 @@
       },
       "windowAction": {
         "label": "Control a window",
-        "description": "Minimize, maximize, close, or snap a window."
+        "description": "Move, resize or close an X11 window; native Wayland support depends on your compositor."
       },
       "systemVolume": {
         "label": "Volume",

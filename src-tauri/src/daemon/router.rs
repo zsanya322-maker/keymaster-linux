@@ -164,11 +164,15 @@ pub async fn dispatch(
                 ids.push("1".to_string());
             }
             let mut list = Vec::new();
+            let mut recovery_ids = Vec::new();
             for id in ids {
-                // Deliberately use recovery-capable load here: damaged files
-                // must remain visible to the user as "Ошибка загрузки" entries.
-                if let Ok(prof) = crate::shared::persistence::load_profile(&id) {
-                    list.push(prof);
+                // Keep generated recovery labels distinct from user-authored names.
+                // Return read status from the same load (no second read or backup).
+                if let Ok(loaded) = crate::shared::persistence::load_profile_state(&id) {
+                    if !loaded.healthy {
+                        recovery_ids.push(id);
+                    }
+                    list.push(loaded.profile);
                 }
             }
             list.sort_by(|a, b| {
@@ -180,7 +184,7 @@ pub async fn dispatch(
                 let s = state.read().map_err(|_| "Failed to lock state")?;
                 s.active_profile_id.clone()
             };
-            Ok(json!({ "profiles": list, "active": active }))
+            Ok(json!({ "profiles": list, "active": active, "recoveryProfileIds": recovery_ids }))
         }
         "profile.activate" => {
             let id = params

@@ -67,6 +67,7 @@ export const ActionEditor: React.FC<ActionEditorProps> = ({ action, onChange, on
                   value={action.text}
                   onChange={(event) => onChange({ ...action, text: event.target.value })}
                   placeholder={t('ruleBuilder.placeholders.text_to_type')}
+                  title={t('editor.picker.action.typeText.description')}
                   className={`${controlClass} flex-1 min-w-0`}
                 />
                 <div className="shrink-0 flex items-center gap-0.5">
