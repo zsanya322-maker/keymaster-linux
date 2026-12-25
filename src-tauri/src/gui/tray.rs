@@ -97,7 +97,9 @@ fn switch_profile(direction: isize) {
 }
 
 pub fn setup_tray(app: &App) -> Result<(), Box<dyn std::error::Error>> {
-    let language = crate::shared::config::load_config().unwrap_or_default().language;
+    let language = crate::shared::config::load_config()
+        .unwrap_or_default()
+        .language;
     let labels = tray_labels(&language);
     let native = NativeTrayMenu {
         show: MenuItemBuilder::with_id(MENU_SHOW, labels.show).build(app)?,
@@ -157,7 +159,6 @@ pub fn setup_tray(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,10 +167,24 @@ mod tests {
     fn linux_tray_has_four_localized_items() {
         let en = tray_labels("en");
         let ru = tray_labels("ru");
-        assert_eq!((en.show, en.previous, en.next, en.quit),
-                   ("Show KeyMaster Linux", "← Previous profile", "Next profile →", "Quit"));
-        assert_eq!((ru.show, ru.previous, ru.next, ru.quit),
-                   ("Показать KeyMaster Linux", "← Предыдущий профиль", "Следующий профиль →", "Выйти"));
+        assert_eq!(
+            (en.show, en.previous, en.next, en.quit),
+            (
+                "Show KeyMaster Linux",
+                "← Previous profile",
+                "Next profile →",
+                "Quit"
+            )
+        );
+        assert_eq!(
+            (ru.show, ru.previous, ru.next, ru.quit),
+            (
+                "Показать KeyMaster Linux",
+                "← Предыдущий профиль",
+                "Следующий профиль →",
+                "Выйти"
+            )
+        );
         assert_eq!(tray_labels("unknown"), ru);
     }
 }
