@@ -308,9 +308,8 @@ pub fn update_gui_config(
         .map_err(|e| format!("Некорректное значение конфигурации: {}", e))?;
     crate::shared::config::save_config(&validated)?;
     if patch_object.contains_key("language") {
-        if let Err(error) = super::tray::update_language(&app, &validated.language) {
-            warn!("Could not update tray language: {}", error);
-        }
+        let _ = super::tray::update_language(&app, &validated.language)
+            .inspect_err(|error| warn!("Could not update tray language: {}", error));
     }
 
     serde_json::to_value(validated)
